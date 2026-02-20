@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HVH PROTOTYPE.GG | BOOM</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #010101; --panel: #08080a; --accent: #9b30ff;
+            --text: #ffffff; --text-dim: #63636b; --border: #16161a;
+        }
+
+        * { box-sizing: border-box; transition: 0.2s; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.2; }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 8%; background: rgba(1, 1, 1, 0.95);
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000;
+        }
+
+        .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: -2px; }
+        .logo span { color: var(--accent); text-shadow: 0 0 15px var(--accent); }
+
+        .audio-ctrl { display: flex; align-items: center; gap: 10px; background: #111; padding: 5px 15px; border-radius: 50px; border: 1px solid var(--border); }
+        .audio-ctrl i { color: var(--accent); cursor: pointer; }
+        #vol { width: 60px; accent-color: var(--accent); }
+
+        .auth-btns { display: flex; gap: 10px; }
+        .btn { padding: 10px 20px; border-radius: 4px; font-weight: 800; font-size: 0.7rem; border: none; cursor: pointer; text-transform: uppercase; text-decoration: none; }
+        .btn-ds { background: var(--accent); color: white; }
+        .btn-gm { background: white; color: black; }
+
+        .user-box { display: none; align-items: center; gap: 10px; color: var(--accent); font-weight: bold; }
+
+        .hero { padding: 120px 8% 60px; text-align: center; }
+        .hero h1 { font-size: 10rem; margin: 0; font-weight: 900; letter-spacing: -10px; }
+        .hero h1 span { color: var(--accent); }
+
+        .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 40px 8%; }
+        .card { background: var(--panel); border: 1px solid var(--border); padding: 30px; border-radius: 8px; text-align: left; }
+        .card h2 { color: var(--accent); margin: 0 0 10px 0; }
+
+        #shop { padding: 60px 8%; display: none; text-align: center; }
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .p-card { background: var(--panel); border: 1px solid var(--border); padding: 50px; border-radius: 10px; }
+        .p-card:hover { border-color: var(--accent); }
+        .price { font-size: 3rem; font-weight: 900; margin: 20px 0; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-in { background: var(--panel); padding: 40px; border-radius: 10px; border: 1px solid var(--accent); width: 400px; text-align: center; }
+        .modal-in input { width: 100%; padding: 12px; margin: 10px 0; background: #000; border: 1px solid var(--border); color: white; }
+
+        footer { padding: 50px; text-align: center; color: var(--text-dim); font-size: 0.8rem; }
+    </style>
+</head>
+<body onclick="forcePlay()">
+
+    <canvas id="bg-canvas"></canvas>
+    <div id="player" style="position:absolute; top:-1000px;"></div>
+
+    <nav>
+        <div class="logo">HVH <span>PROTOTYPE</span></div>
+        <div class="audio-ctrl">
+            <i id="m-btn" class="fas fa-play" onclick="toggleM()"></i>
+            <input type="range" id="vol" min="0" max="100" value="50" oninput="setV(this.value)">
+        </div>
+        <div class="auth-btns">
+            <div id="user-info" class="user-box">
+                <i class="fas fa-crown"></i> <span id="u-name">USER</span>
+                <span onclick="logout()" style="cursor:pointer; font-size:10px; color:red; margin-left:10px;">LOGOUT</span>
+            </div>
+            <button id="btn-discord" onclick="loginDS()" class="btn btn-ds">Discord</button>
+            <button id="btn-gmail" onclick="showGM()" class="btn btn-gm">Gmail</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>BO<span>OM</span></h1>
+        <div class="info-grid">
+            <div class="card"><h2>01</h2><h3>SUPPORT</h3><p>Join our community for 24/7 assistance: <a href="https://discord.gg/jH3TYeVFqm" style="color:white">Discord Link</a></p></div>
+            <div class="card"><h2>02</h2><h3>KERNEL</h3><p>Undetected Ring 0 technology for Windows 10 & 11.</p></div>
+            <div class="card"><h2>03</h2><h3>SECURE</h3><p>No logs, no malware. Pure performance only.</p></div>
+        </div>
+        <button class="btn btn-ds" style="padding: 1.5rem 4rem; font-size: 1.2rem;" onclick="openShop()">VIEW PRODUCTS</button>
+    </section>
+
+    <section id="shop">
+        <h2 style="font-size: 2.5rem; margin-bottom: 40px;">SUBSCRIPTIONS</h2>
+        <div class="shop-grid">
+            <div class="p-card"><h3>DAILY</h3><div class="price">1€</div><button onclick="pay()" class="btn btn-ds" style="width:100%">PURCHASE</button></div>
+            <div class="p-card"><h3>MONTHLY</h3><div class="price">10€</div><button onclick="pay()" class="btn btn-ds" style="width:100%">PURCHASE</button></div>
+            <div class="p-card"><h3>LIFETIME</h3><div class="price">190€</div><button onclick="pay()" class="btn btn-ds" style="width:100%">PURCHASE</button></div>
+        </div>
+    </section>
+
+    <div id="gm-modal" class="modal">
+        <div class="modal-in">
+            <h2 style="color:var(--accent)">GMAIL LOGIN</h2>
+            <input type="text" id="user-in" placeholder="Username">
+            <input type="email" id="mail-in" placeholder="Gmail Address">
+            <input type="password" id="pass-in" placeholder="Password">
+            <button class="btn btn-gm" style="width:100%; margin-top:10px;" onclick="saveGM()">LOGIN</button>
+            <p onclick="hideGM()" style="cursor:pointer; color:gray; margin-top:15px; font-size:12px;">Cancel</p>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 HVH PROTOTYPE - BEYOND LIMITS</footer>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        // --- 1. MUSIC ENGINE ---
+        let player;
+        let started = false;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0', width: '0', videoId: 'Y9VAs_nXRtc',
+                playerVars: { 'autoplay': 1, 'loop': 1, 'playlist': 'Y9VAs_nXRtc' },
+                events: { 'onReady': (e) => e.target.setVolume(50) }
+            });
+        }
+        function forcePlay() {
+            if(!started && player) {
+                player.playVideo();
+                document.getElementById('m-btn').className = "fas fa-pause";
+                started = true;
+            }
+        }
+        function toggleM() {
+            const btn = document.getElementById('m-btn');
+            if(player.getPlayerState() === 1) { player.pauseVideo(); btn.className = "fas fa-play"; }
+            else { player.playVideo(); btn.className = "fas fa-pause"; started = true; }
+        }
+        function setV(v) { if(player) player.setVolume(v); }
+
+        // --- 2. AUTH ENGINE ---
+        function loginDS() {
+            const CLIENT_ID = '1474432699610435766';
+            const REDIRECT = window.location.origin;
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT)}&response_type=code&scope=identify`;
+        }
+        function showGM() { document.getElementById('gm-modal').style.display = 'flex'; }
+        function hideGM() { document.getElementById('gm-modal').style.display = 'none'; }
+        function saveGM() {
+            const u = document.getElementById('user-in').value;
+            if(!u) return alert("Enter Username!");
+            localStorage.setItem('logged', 'true');
+            localStorage.setItem('name', u);
+            location.reload();
+        }
+
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            if(params.get('code')) {
+                localStorage.setItem('logged', 'true');
+                localStorage.setItem('name', 'Discord_User');
+                window.history.replaceState({}, '', window.location.origin);
+            }
+            if(localStorage.getItem('logged') === 'true') {
+                document.getElementById('btn-discord').style.display = 'none';
+                document.getElementById('btn-gmail').style.display = 'none';
+                document.getElementById('user-info').style.display = 'flex';
+                document.getElementById('u-name').innerText = localStorage.getItem('name').toUpperCase();
+            }
+        };
+
+        function logout() { localStorage.clear(); location.reload(); }
+
+        // --- 3. SHOP & PAY ---
+        function openShop() { 
+            if(localStorage.getItem('logged') !== 'true') {
+                alert("Please Login first to view products!");
+                return;
+            }
+            document.getElementById('shop').style.display = 'block';
+            window.scrollTo(0, 1000);
+            forcePlay();
+        }
+        function pay() {
+            alert("Redirecting to Secure Payment Gateway...\nPlease have your PaySafeCard or PayPal ready.");
+        }
+
+        // --- 4. BACKGROUND ---
+        const c = document.getElementById('bg-canvas');
+        const ctx = c.getContext('2d');
+        c.width = window.innerWidth; c.height = window.innerHeight;
+        let particles = [];
+        for(let i=0; i<100; i++) particles.push({x:Math.random()*c.width, y:Math.random()*c.height, vx:(Math.random()-0.5), vy:(Math.random()-0.5)});
+        function draw() {
+            ctx.clearRect(0,0,c.width,c.height);
+            ctx.fillStyle = '#9b30ff';
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.x<0 || p.x>c.width) p.vx *= -1;
+                if(p.y<0 || p.y>c.height) p.vy *= -1;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 1, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
